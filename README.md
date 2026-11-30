@@ -38,6 +38,7 @@ is as easy as sending a text message to your client!
     - [Splits](#query-splits): Amounts sent to a SplitReceiver when a split Invoice or BoletoPayment is paid
     - [VerifiedAccounts](#create-verifiedaccounts): Verify bank accounts and Pix keys before sending transfers
     - [VerifiedTransfers](#create-verifiedtransfers): Send transfers to previously verified accounts
+    - [FixedInvestments](#create-fixedinvestments): Apply your balance in a CDI-indexed digital fixed income product
     - [Boletos](#create-boletos): Boleto receivables
     - [BoletoHolmes](#investigate-a-boleto): Boleto receivables investigator
     - [BrcodePayments](#pay-a-br-code): Pay Pix QR Codes
@@ -4253,6 +4254,265 @@ func main() {
   for _, transfer := range transfers {
     fmt.Println(transfer)
   }
+}
+
+```
+
+## Create FixedInvestments
+
+You can apply your account balance in a CDI-indexed digital fixed income product by creating FixedInvestments.
+Investments can only be created on business days, from 10 AM to 4 PM, Brasília time (GMT-3), and the minimum amount is R$ 1,000.00.
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  FixedInvestment "github.com/starkbank/sdk-go/starkbank/fixedinvestment"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  investments, err := FixedInvestment.Create(
+    []FixedInvestment.FixedInvestment{
+      {
+        Amount: 100000,
+        Type:   "deposit",
+        Tags:   []string{"reserve"},
+      },
+    }, nil)
+  if err.Errors != nil {
+    for _, e := range err.Errors {
+      fmt.Printf("code: %s, message: %s", e.Code, e.Message)
+    }
+  }
+
+  for _, investment := range investments {
+    fmt.Println(investment)
+  }
+}
+
+```
+
+## Query FixedInvestments
+
+You can query multiple FixedInvestments according to filters:
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  FixedInvestment "github.com/starkbank/sdk-go/starkbank/fixedinvestment"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  var params = map[string]interface{}{}
+  params["limit"] = 10
+  params["after"] = "2026-11-01"
+  params["before"] = "2026-11-30"
+  params["status"] = []string{"active", "voided"}
+
+  investments, errorChannel := FixedInvestment.Query(params, nil)
+  loop:
+  for {
+    select {
+    case err := <-errorChannel:
+      if err.Errors != nil {
+        for _, e := range err.Errors {
+          fmt.Printf("code: %s, message: %s", e.Code, e.Message)
+        }
+      }
+    case investment, ok := <-investments:
+      if !ok {
+        break loop
+      }
+      fmt.Println(investment)
+    }
+  }
+}
+
+```
+
+## Get a FixedInvestment
+
+After its creation, information on a FixedInvestment may be retrieved by its id:
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  FixedInvestment "github.com/starkbank/sdk-go/starkbank/fixedinvestment"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  investment, err := FixedInvestment.Get("5747122364219392", nil)
+  if err.Errors != nil {
+    for _, e := range err.Errors {
+      fmt.Printf("code: %s, message: %s", e.Code, e.Message)
+    }
+  }
+
+  fmt.Println(investment)
+}
+
+```
+
+## Withdraw from FixedInvestments
+
+You can withdraw from one or more FixedInvestments by setting the amount that remains in each of them. The difference is withdrawn.
+Send 0 to withdraw everything. A partial withdrawal must withdraw at least R$ 1,000.00 and leave at least R$ 1,000.00 in the investment.
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  FixedInvestment "github.com/starkbank/sdk-go/starkbank/fixedinvestment"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  investments, err := FixedInvestment.Patch(
+    []map[string]interface{}{
+      {"id": "5747122364219392", "amount": 500000},
+      {"id": "4876029183098880", "amount": 0},
+    }, nil)
+  if err.Errors != nil {
+    for _, e := range err.Errors {
+      fmt.Printf("code: %s, message: %s", e.Code, e.Message)
+    }
+  }
+
+  for _, investment := range investments {
+    fmt.Println(investment)
+  }
+}
+
+```
+
+## Get the FixedInvestment position
+
+You can get the consolidated position of your FixedInvestments between two dates. Both `after` and `before` are required, as strings like "2026-11-26":
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  FixedInvestment "github.com/starkbank/sdk-go/starkbank/fixedinvestment"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  var params = map[string]interface{}{}
+  params["after"] = "2026-11-26"
+  params["before"] = "2027-11-26"
+
+  position, err := FixedInvestment.Position(params, nil)
+  if err.Errors != nil {
+    for _, e := range err.Errors {
+      fmt.Printf("code: %s, message: %s", e.Code, e.Message)
+    }
+  }
+
+  fmt.Println(position)
+}
+
+```
+
+## Query FixedInvestment logs
+
+Logs are pretty important to understand the life cycle of a FixedInvestment:
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  Log "github.com/starkbank/sdk-go/starkbank/fixedinvestment/log"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  var params = map[string]interface{}{}
+  params["limit"] = 10
+  params["investmentIds"] = []string{"5747122364219392"}
+
+  logs, errorChannel := Log.Query(params, nil)
+  loop:
+  for {
+    select {
+    case err := <-errorChannel:
+      if err.Errors != nil {
+        for _, e := range err.Errors {
+          fmt.Printf("code: %s, message: %s", e.Code, e.Message)
+        }
+      }
+    case log, ok := <-logs:
+      if !ok {
+        break loop
+      }
+      fmt.Println(log)
+    }
+  }
+}
+
+```
+
+## Get a FixedInvestment log
+
+You can get a single FixedInvestment log by its id:
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  Log "github.com/starkbank/sdk-go/starkbank/fixedinvestment/log"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  log, err := Log.Get("5188438454173696", nil)
+  if err.Errors != nil {
+    for _, e := range err.Errors {
+      fmt.Printf("code: %s, message: %s", e.Code, e.Message)
+    }
+  }
+
+  fmt.Println(log)
 }
 
 ```
