@@ -1,6 +1,8 @@
 package examples
 
 import (
+	cryptoRand "crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"github.com/starkbank/sdk-go/starkbank/boleto"
 	"github.com/starkbank/sdk-go/starkbank/boletoholmes"
@@ -11,6 +13,10 @@ import (
 	"github.com/starkbank/sdk-go/starkbank/corporateholder/permission"
 	"github.com/starkbank/sdk-go/starkbank/corporateinvoice"
 	"github.com/starkbank/sdk-go/starkbank/corporatewithdrawal"
+	"github.com/starkbank/sdk-go/starkbank/costcenter"
+	"github.com/starkbank/sdk-go/starkbank/costcenter/eligible"
+	CostCenterRule "github.com/starkbank/sdk-go/starkbank/costcenter/rule"
+	CostCenterUser "github.com/starkbank/sdk-go/starkbank/costcenter/user"
 	"github.com/starkbank/sdk-go/starkbank/darfpayment"
 	"github.com/starkbank/sdk-go/starkbank/dynamicbrcode"
 	DynamicBrCodeRule "github.com/starkbank/sdk-go/starkbank/dynamicbrcode/rule"
@@ -558,4 +564,29 @@ func VerifiedTransfer(accountId string) []verifiedtransfer.VerifiedTransfer {
 		},
 	}
 	return transfers
+}
+
+func CostCenter() costcenter.CostCenter {
+
+	suffix := make([]byte, 6)
+	_, _ = cryptoRand.Read(suffix)
+	selfApproval := false
+	entityId := Utils.ExampleProject.Id
+
+	costCenterExample := costcenter.CostCenter{
+		Name:         fmt.Sprintf("#sdk-test-%v", hex.EncodeToString(suffix)),
+		SelfApproval: &selfApproval,
+		Users: []CostCenterUser.User{
+			{Id: entityId, Type: "project", Permissions: []string{"view", "request"}},
+		},
+		Rules: []CostCenterRule.Rule{
+			{
+				Name:              "Default",
+				AmountTrigger:     1,
+				ApprovalsRequired: 1,
+				Eligibles:         []eligible.Eligible{{Id: entityId, Type: "project"}},
+			},
+		},
+	}
+	return costCenterExample
 }

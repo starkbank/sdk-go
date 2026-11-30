@@ -46,6 +46,7 @@ is as easy as sending a text message to your client!
     - [TaxPayments](#create-tax-payment): Pay taxes
     - [DarfPayments](#create-darf-payment): Pay DARFs
     - [PaymentPreviews](#preview-payment-information-before-executing-the-payment): Preview all sorts of payments
+    - [CostCenters](#create-a-costcenter): Manage the cost centers that approve your payment requests
     - [PaymentRequest](#create-payment-requests-to-be-approved-by-authorized-people-in-a-cost-center): Request a payment
       approval to a cost center
     - [CorporateHolders](#create-corporateholders): Manage cardholders
@@ -4299,6 +4300,220 @@ func main() {
 ```
 
 **Note**: Instead of using PaymentPreview structs, you can also pass each request element in map format
+
+## Create a CostCenter
+
+CostCenters group your payment requests. Each one defines who can view and create requests in it,
+the approval rules every request must satisfy before it is paid and an optional policy restricting
+which payment types and receivers are allowed.
+Approving, denying and scheduling payment requests is done exclusively in our website.
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  CostCenter "github.com/starkbank/sdk-go/starkbank/costcenter"
+  "github.com/starkbank/sdk-go/starkbank/costcenter/eligible"
+  "github.com/starkbank/sdk-go/starkbank/costcenter/policy"
+  "github.com/starkbank/sdk-go/starkbank/costcenter/rule"
+  CostCenterUser "github.com/starkbank/sdk-go/starkbank/costcenter/user"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  selfApproval := false
+
+  center, err := CostCenter.Create(
+    CostCenter.CostCenter{
+      Name:         "#marketing",
+      SelfApproval: &selfApproval,
+      Users: []CostCenterUser.User{
+        {
+          Id:          "5656565656565656",
+          Type:        "member",
+          Permissions: []string{"view", "request", "schedule"},
+        },
+        {
+          Id:          "4545454545454545",
+          Type:        "member",
+          Permissions: []string{"view"},
+        },
+      },
+      Rules: []rule.Rule{
+        {
+          Name:              "Default",
+          AmountTrigger:     1,
+          ApprovalsRequired: 1,
+          Eligibles: []eligible.Eligible{
+            {Id: "4545454545454545", Type: "member"},
+          },
+        },
+      },
+      Policy: &policy.Policy{
+        PaymentTypes:  []string{"transfer", "brcode-payment"},
+        AllowedTaxIds: []string{"20.018.183/0001-80"},
+      },
+    }, nil)
+  if err.Errors != nil {
+    for _, e := range err.Errors {
+      fmt.Printf("code: %s, message: %s", e.Code, e.Message)
+    }
+  }
+
+  fmt.Println(center)
+}
+
+```
+
+**Note**: At least one rule must have an AmountTrigger of 1 cent, so that every request activates at least one rule.
+
+## Query CostCenters
+
+You can search for cost centers by name, ids or both.
+Search matches may be spread across pages, so avoid the limit parameter when searching:
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  CostCenter "github.com/starkbank/sdk-go/starkbank/costcenter"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  var params = map[string]interface{}{}
+  params["search"] = "#marketing"
+
+  centers, errorChannel := CostCenter.Query(params, nil)
+  loop:
+  for {
+    select {
+    case err := <-errorChannel:
+      if err.Errors != nil {
+        for _, e := range err.Errors {
+          fmt.Printf("code: %s, message: %s", e.Code, e.Message)
+        }
+      }
+    case center, ok := <-centers:
+      if !ok {
+        break loop
+      }
+      fmt.Println(center)
+    }
+  }
+}
+
+```
+
+## Get a CostCenter
+
+You can get a single cost center by its id:
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  CostCenter "github.com/starkbank/sdk-go/starkbank/costcenter"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  expand := map[string]interface{}{"expand": []string{"emailBoxes"}}
+
+  center, err := CostCenter.Get("5155165527080960", expand, nil)
+  if err.Errors != nil {
+    for _, e := range err.Errors {
+      fmt.Printf("code: %s, message: %s", e.Code, e.Message)
+    }
+  }
+
+  fmt.Println(center)
+}
+
+```
+
+## Update a CostCenter
+
+You can update a cost center by its id. The parameters you do not send are kept unchanged,
+but users and rules replace the whole list and a partial policy clears the restrictions it leaves out.
+To remove all restrictions, send an empty policy.Policy{} (nil is ignored):
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  CostCenter "github.com/starkbank/sdk-go/starkbank/costcenter"
+  "github.com/starkbank/sdk-go/starkbank/costcenter/policy"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  var patchData = map[string]interface{}{}
+  patchData["policy"] = policy.Policy{
+    PaymentTypes: []string{"transfer", "boleto-payment"},
+  }
+
+  center, err := CostCenter.Update("5155165527080960", patchData, nil)
+  if err.Errors != nil {
+    for _, e := range err.Errors {
+      fmt.Printf("code: %s, message: %s", e.Code, e.Message)
+    }
+  }
+
+  fmt.Println(center)
+}
+
+```
+
+## Delete a CostCenter
+
+You can delete a cost center by its id. Its pending payment requests are not canceled, so resolve them first:
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  CostCenter "github.com/starkbank/sdk-go/starkbank/costcenter"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  center, err := CostCenter.Delete("5155165527080960", nil)
+  if err.Errors != nil {
+    for _, e := range err.Errors {
+      fmt.Printf("code: %s, message: %s", e.Code, e.Message)
+    }
+  }
+
+  fmt.Println(center)
+}
+
+```
 
 ## Create payment requests to be approved by authorized people in a cost center
 
