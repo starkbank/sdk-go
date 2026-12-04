@@ -20,7 +20,6 @@ import (
 //	- AccountId [string]: receiver's VerifiedAccount id. ex: "5656565656565656"
 //
 //	Parameters (optional):
-//	- AccountType [string, default "checking"]: receiver bank account type. This parameter only has effect on Pix Transfers. ex: "checking", "savings", "salary" or "payment"
 //	- ExternalId [string, default nil]: url safe string that must be unique among all your transfers. Duplicated external_ids will cause failures. By default, this parameter will block any transfer that repeats amount and receiver information on the same date. ex: "my-internal-id-123456"
 //	- Scheduled [time.Time, default now]: date or datetime when the transfer will be processed. May be pushed to next business day if necessary. ex: time.Date(2020, 3, 10, 10, 30, 0, 0, time.UTC)
 //	- Description [string, default nil]: optional description to override default description to be shown in the bank statement. ex: "Payment for service #1234"
@@ -30,6 +29,7 @@ import (
 //
 //	Attributes (return-only):
 //	- Id [string]: unique id returned when the VerifiedTransfer is created. ex: "5656565656565656"
+//	- AccountType [string]: receiver bank account type, returned by the API. ex: "checking", "savings", "salary" or "payment"
 //	- Fee [int]: fee charged when the transfer is created. ex: 200 (= R$ 2.00)
 //	- Status [string]: current verified transfer status. ex: "created", "processing", "success" or "failed"
 //	- TransactionIds [slice of strings]: ledger transaction ids linked to this transfer (if there are two, the second is the chargeback). ex: []string{"19827356981273"}

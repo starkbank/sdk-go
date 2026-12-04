@@ -1,6 +1,7 @@
 package sdk
 
 import (
+	"encoding/json"
 	"github.com/starkbank/sdk-go/starkbank"
 	"github.com/starkbank/sdk-go/starkbank/transfer/rule"
 	VerifiedAccount "github.com/starkbank/sdk-go/starkbank/verifiedaccount"
@@ -55,6 +56,7 @@ loop:
 	}
 	transfer := transfers[0]
 	assert.NotNil(t, transfer.Id)
+	assert.Contains(t, []string{"checking", "savings", "salary", "payment"}, transfer.AccountType)
 
 	var resendingLimit rule.Rule
 	for _, r := range transfer.Rules {
@@ -65,4 +67,12 @@ loop:
 	}
 	assert.Equal(t, "resendingLimit", resendingLimit.Key)
 	assert.EqualValues(t, 5, resendingLimit.Value)
+}
+
+func TestVerifiedTransferReadsAccountTypeFromResponse(t *testing.T) {
+
+	var transfer VerifiedTransfer.VerifiedTransfer
+	err := json.Unmarshal([]byte(`{"id": "1", "accountType": "savings"}`), &transfer)
+	assert.Nil(t, err)
+	assert.Equal(t, "savings", transfer.AccountType)
 }
