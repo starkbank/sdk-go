@@ -5865,6 +5865,7 @@ package main
 
 import (
 	"fmt"
+	"strings"
 	Event "github.com/starkbank/sdk-go/starkbank/event"
 	"github.com/starkbank/sdk-go/tests/utils"
 )
@@ -5873,9 +5874,13 @@ func main() {
 
 	request := listen() // this is the method you made to get the events posted to your webhook endpoint
 
+	headers := map[string]string{}
+	for key, value := range request.Headers {
+		headers[strings.ToLower(key)] = value
+	}
 	event := Event.Parse(
 		request.Data,
-		request.Headers["Digital-Signature"],
+		headers["digital-signature"],
 		"",
 		utils.ExampleProject,
 	)
