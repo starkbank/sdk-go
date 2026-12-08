@@ -28,6 +28,7 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - Split.Amount and InvoicePullSubscription.PullRetryLimit are now pointers, so a value of 0 reaches the API instead of being dropped by omitempty
 - field bleed between items in every other resource's Query(), where the unmarshal target was declared once and reused across the loop instead of per iteration
 ### Added
+- CostCenter resource with Create, Get, Query, Page, Update and Delete functions, and CostCenter.User, CostCenter.Rule, CostCenter.Eligible and CostCenter.Policy structs
 - VerifiedAccount resource, with its Log sub-resource
 - VerifiedTransfer resource
 - SplitReceiver and SplitProfile resources, each with their Log sub-resource
