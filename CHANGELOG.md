@@ -33,6 +33,7 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - SplitReceiver and SplitProfile resources, each with their Log sub-resource
 - Split resource, with its Log sub-resource
 - Pdf method to DepositLog resource
+- PublicKey resource with Query and Page functions
 ### Changed
 - starkcore to v1.1.0
 - MerchantCard.Log, MerchantInstallment.Log and MerchantPurchase.Log doc comments now describe Errors as the API sends it (a slice of {code, message} dictionaries); Split.Log, SplitReceiver.Log and SplitProfile.Log doc comments now note the API does not currently return errors for those events
