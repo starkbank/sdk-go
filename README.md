@@ -30,6 +30,7 @@ is as easy as sending a text message to your client!
     - [Transfers](#create-transfers): Wire transfers (TED and manual Pix)
     - [DictKeys](#get-dict-key): Pix Key queries to use with Transfers
     - [Institutions](#query-bacen-institutions): Institutions recognized by the Central Bank
+    - [PublicKeys](#query-stark-bank-public-keys): Public keys used by Stark Bank to sign its messages
     - [Invoices](#create-invoices): Reconciled receivables (dynamic Pix QR Codes)
     - [DynamicBrcode](#create-dynamicbrcodes): Simplified reconciled receivables (dynamic Pix QR Codes)
     - [Deposits](#query-deposits): Other cash-ins (static Pix QR Codes, manual Pix, etc)
@@ -936,6 +937,49 @@ func main() {
         break loop
       }
       fmt.Println(institution)
+    }
+  }
+}
+
+```
+
+## Query Stark Bank public keys
+
+You can query the public keys Stark Bank uses to sign its messages, newest first. Pass a limit to make a single
+request, or leave it out to retrieve all of them.
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  PublicKey "github.com/starkbank/sdk-go/starkbank/publickey"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  var params = map[string]interface{}{}
+  params["limit"] = 1
+
+  publicKeys, errorChannel := PublicKey.Query(params, nil)
+  loop:
+  for {
+    select {
+    case err := <-errorChannel:
+      if err.Errors != nil {
+        for _, e := range err.Errors {
+          fmt.Printf("code: %s, message: %s", e.Code, e.Message)
+        }
+      }
+    case publicKey, ok := <-publicKeys:
+      if !ok {
+        break loop
+      }
+      fmt.Println(publicKey)
     }
   }
 }
