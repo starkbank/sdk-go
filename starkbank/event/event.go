@@ -229,7 +229,7 @@ func Parse(content string, signature string, user user.User) (interface{}, Error
 	//
 	//	Parameters (required):
 	//	- content [string]: Response content from request received at user endpoint (not parsed)
-	//	- signature [string]: Base-64 digital signature received at response header "Digital-Signature"
+	//	- signature [string]: Base-64 digital signature received at response header "digital-signature"
 	//
 	//	Parameters (optional):
 	//	- user [Organization/Project struct, default nil]: Organization or Project struct. Not necessary if starkbank.User was set before function call
