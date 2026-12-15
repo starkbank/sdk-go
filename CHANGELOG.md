@@ -20,6 +20,9 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - PaymentRequest with type darf-payment now parses Payment as a DarfPayment struct instead of map[string]interface{}, as it already does for the other payment types; date-only strings in competence, due and scheduled are accepted. Code that type-asserts the map for darf-payment stops working
   - Before: `request.Payment.(map[string]interface{})["description"]`
   - After: `request.Payment.(DarfPayment.DarfPayment).Description`
+### Added
+- BoletoCustomer resource
+- BoletoLink resource
 ### Fixed
 - VerifiedTransfer.AccountType is now documented as return-only: the API rejects it as input (invalidJson) and only returns it in the response
 - PaymentRequest.Query no longer emits an item after reporting its parse error

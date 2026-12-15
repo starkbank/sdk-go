@@ -41,6 +41,8 @@ is as easy as sending a text message to your client!
     - [VerifiedTransfers](#create-verifiedtransfers): Send transfers to previously verified accounts
     - [Boletos](#create-boletos): Boleto receivables
     - [BoletoHolmes](#investigate-a-boleto): Boleto receivables investigator
+    - [BoletoCustomers](#query-boleto-customers): Payers of your boletos
+    - [BoletoLinks](#create-a-boleto-link): Page where a payer sees their boletos
     - [BrcodePayments](#pay-a-br-code): Pay Pix QR Codes
     - [BoletoPayments](#pay-a-boleto): Pay Boletos
     - [UtilityPayments](#create-utility-payments): Pay Utility bills (water, light, etc.)
@@ -2724,6 +2726,118 @@ func main() {
 }
 
 ```
+
+## Query boleto customers
+
+A boleto customer is the payer of your boletos. A BoletoCustomer is created with the first boleto issued to a tax ID
+and updated with the name and address of the next boletos issued to it.
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  Customer "github.com/starkbank/sdk-go/starkbank/boletocustomer"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  var params = map[string]interface{}{}
+  params["taxId"] = "20.018.183/0001-80"
+  params["limit"] = 10
+
+  customers, errorChannel := Customer.Query(params, nil)
+  loop:
+  for {
+    select {
+    case err := <-errorChannel:
+      if err.Errors != nil {
+        for _, e := range err.Errors {
+          fmt.Printf("code: %s, message: %s", e.Code, e.Message)
+        }
+      }
+    case customer, ok := <-customers:
+      if !ok {
+        break loop
+      }
+      fmt.Println(customer)
+    }
+  }
+}
+
+```
+
+Use `Customer.Page` instead of `Customer.Query` to page manually with a cursor.
+
+## Get a boleto customer
+
+To get a single boleto customer by its id, run:
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  Customer "github.com/starkbank/sdk-go/starkbank/boletocustomer"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  customer, err := Customer.Get("5656565656565656", nil)
+  if err.Errors != nil {
+    for _, e := range err.Errors {
+      panic(fmt.Sprintf("code: %s, message: %s", e.Code, e.Message))
+    }
+  }
+
+  fmt.Println(customer)
+}
+
+```
+
+## Create a boleto link
+
+A boleto link is a page where the payer sees every boleto issued to them. Create it from the id of the boleto
+customer and send the URL to the payer. If you pass emails, the API sends the link to each of them, and every
+call with emails sends it again. Creating the link again for the same customer returns the same id and URL.
+
+**Note**: the link shows every boleto of that payer, never expires and cannot be revoked. Send it only to the payer.
+
+```golang
+package main
+
+import (
+  "fmt"
+  "github.com/starkbank/sdk-go/starkbank"
+  Link "github.com/starkbank/sdk-go/starkbank/boletolink"
+  "github.com/starkbank/sdk-go/tests/utils"
+)
+
+func main() {
+
+  starkbank.User = utils.ExampleProject
+
+  link, err := Link.Create("5656565656565656", []string{"tony@starkindustries.com"}, nil)
+  if err.Errors != nil {
+    for _, e := range err.Errors {
+      panic(fmt.Sprintf("code: %s, message: %s", e.Code, e.Message))
+    }
+  }
+
+  fmt.Println(link.Url)
+}
+
+```
+
+Pass `nil` as the emails to only get the link.
 
 ## Pay a BR Code
 
