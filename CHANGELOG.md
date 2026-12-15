@@ -13,6 +13,8 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 
 
 ## [Unreleased]
+
+## [1.8.0] - 2026-12-15
 ### Breakchange
 - Invoice.Amount and DynamicBrcode.Amount changed from `int` to `*int`, so an amount of 0 (any value accepted) reaches the API instead of being dropped by omitempty. Code that assigns an int literal or compares/calculates with the field stops compiling; code that formats it with `%d` or compares it with assert.Equal still compiles but now sees the pointer instead of the value
   - Before: `Invoice.Invoice{Amount: 100}` and `invoice.Amount + 1`
