@@ -38,7 +38,7 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - Pdf method to DepositLog resource
 - PublicKey resource with Query and Page functions
 ### Changed
-- starkcore to v1.1.0
+- starkcore to v1.4.0, which verifies signatures against every Stark public key the API lists (up to 10), not only the newest
 - MerchantCard.Log, MerchantInstallment.Log and MerchantPurchase.Log doc comments now describe Errors as the API sends it (a slice of {code, message} dictionaries); Split.Log, SplitReceiver.Log and SplitProfile.Log doc comments now note the API does not currently return errors for those events
 - docstrings across Invoice, InvoicePullSubscription, Transfer, Boleto, BoletoPayment, BoletoHolmes, MerchantPurchase, MerchantCard, MerchantInstallment, MerchantSession, BrcodePayment, DynamicBrcode, Webhook, Event, Workspace, DictKey, DarfPayment, PaymentRequest, TaxPayment and UtilityPayment resources to carry the business rules the API reference states
 
