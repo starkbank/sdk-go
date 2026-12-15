@@ -2,10 +2,8 @@ package sdk
 
 import (
 	"github.com/starkbank/sdk-go/starkbank"
-	Boleto "github.com/starkbank/sdk-go/starkbank/boleto"
 	Customer "github.com/starkbank/sdk-go/starkbank/boletocustomer"
 	Utils "github.com/starkbank/sdk-go/tests/utils"
-	Example "github.com/starkbank/sdk-go/tests/utils/examples"
 	"github.com/stretchr/testify/assert"
 	"testing"
 )
@@ -14,19 +12,17 @@ func TestBoletoCustomerQuery(t *testing.T) {
 
 	starkbank.User = Utils.ExampleProject
 
-	boletos, errCreate := Boleto.Create(Example.Boleto()[:1], nil)
-	if errCreate.Errors != nil {
-		for _, e := range errCreate.Errors {
-			t.Errorf("code: %s, message: %s", e.Code, e.Message)
-		}
+	first, _, errFirst := Customer.Page(map[string]interface{}{"limit": 3}, nil)
+	if errFirst.Errors != nil || len(first) == 0 {
+		t.Errorf("could not page a customer")
 		return
 	}
 
 	var params = map[string]interface{}{}
-	params["taxId"] = boletos[0].TaxId
+	params["taxId"] = first[0].TaxId
 	params["limit"] = 10
 
-	var customers []Customer.BoletoCustomer
+	ids := map[string]bool{}
 	stream, errorChannel := Customer.Query(params, nil)
 loop:
 	for {
@@ -41,16 +37,12 @@ loop:
 			if !ok {
 				break loop
 			}
-			customers = append(customers, customer)
+			assert.Equal(t, first[0].TaxId, customer.TaxId)
+			ids[customer.Id] = true
 		}
 	}
 
-	assert.Len(t, customers, 1)
-	if len(customers) != 1 {
-		return
-	}
-	assert.True(t, customers[0].TaxId == boletos[0].TaxId)
-	assert.NotEmpty(t, customers[0].Id)
+	assert.True(t, ids[first[0].Id])
 }
 
 func TestBoletoCustomerPage(t *testing.T) {
@@ -84,6 +76,18 @@ func TestBoletoCustomerPage(t *testing.T) {
 		ids[customer.Id] = true
 	}
 	assert.Len(t, ids, len(first)+len(second))
+
+	taxIdCustomers, _, err := Customer.Page(map[string]interface{}{"taxId": first[0].TaxId, "limit": 100}, nil)
+	if err.Errors != nil {
+		t.Errorf("could not page customers by tax ID")
+		return
+	}
+	taxIdIds := map[string]bool{}
+	for _, customer := range taxIdCustomers {
+		assert.Equal(t, first[0].TaxId, customer.TaxId)
+		taxIdIds[customer.Id] = true
+	}
+	assert.True(t, taxIdIds[first[0].Id])
 }
 
 func TestBoletoCustomerGet(t *testing.T) {
@@ -109,6 +113,7 @@ func TestBoletoCustomerGet(t *testing.T) {
 	assert.Equal(t, customers[0].Id, customer.Id)
 	assert.True(t, customers[0].Name == customer.Name)
 	assert.True(t, customers[0].TaxId == customer.TaxId)
+	assert.NotNil(t, customer.ChargeCount)
 }
 
 func TestBoletoCustomerGetInvalid(t *testing.T) {

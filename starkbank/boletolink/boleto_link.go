@@ -16,8 +16,8 @@ const path = "boleto-link"
 //	Creating a link again for the same customer returns the same Id and Url.
 //
 //	Attributes (return-only):
-//	- Id [string]: Unique id of the link, 32 lowercase hex characters. ex: "0123456789abcdef0123456789abcdef"
-//	- Url [string]: Payer page URL. ex: "https://boleto.starkbank.com/boletolink/0123456789abcdef0123456789abcdef"
+//	- Id [string]: Unique id of the link, 32 lowercase hex characters. ex: "0a1b2c3d4e5f60718293a4b5c6d7e8f9"
+//	- Url [string]: Payer page URL. ex: "https://my-workspace.sandbox.starkbank.com/boletolink/0a1b2c3d4e5f60718293a4b5c6d7e8f9"
 type BoletoLink struct {
 	Id  string `json:",omitempty"`
 	Url string `json:",omitempty"`
@@ -50,7 +50,7 @@ func Create(customerId string, emails []string, user user.User) (BoletoLink, Err
 	return content.Sharedlink, err
 }
 
-// buildBody leaves "emails" out when empty: the API rejects null and [].
+// buildBody leaves "emails" out when no email is given.
 func buildBody(customerId string, emails []string) map[string]interface{} {
 	body := map[string]interface{}{"customerId": customerId}
 	if len(emails) > 0 {

@@ -2729,9 +2729,8 @@ func main() {
 
 ## Query boleto customers
 
-A boleto customer is the payer of the boletos issued to one tax ID. There is one customer per tax ID in each
-Workspace: every new boleto for that tax ID updates the customer's name and address. Customers are created
-by the API, so you can only read them.
+A boleto customer is the payer of your boletos. A BoletoCustomer is created with the first boleto issued to a tax ID
+and updated with the name and address of the next boletos issued to it.
 
 ```golang
 package main

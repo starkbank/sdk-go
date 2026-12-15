@@ -12,9 +12,8 @@ const maxLimit = 100
 
 //	BoletoCustomer struct
 //
-//	The payer of the boletos issued to one tax ID. There is one BoletoCustomer per tax ID in
-//	each Workspace: every new boleto for that tax ID updates the customer's name and address.
-//	BoletoCustomers are created by the API, so this struct is read-only.
+//	The payer of your boletos. A BoletoCustomer is created with the first boleto issued to a tax ID
+//	and updated with the name and address of the next boletos issued to it.
 //
 //	Attributes (return-only):
 //	- Id [string]: Unique id of the customer. ex: "5656565656565656"
@@ -24,14 +23,16 @@ const maxLimit = 100
 //	- Phone [string]: Customer phone, empty if unknown. ex: "+5511999999999"
 //	- Tags [slice of strings]: Slice of strings for tagging. ex: []string{"Edward", "Stark"}
 //	- Address [map[string]string]: Customer address with the keys streetLine1, streetLine2, district, city, zipCode and stateCode
+//	- ChargeCount [map[string]int]: Number of boletos of this customer. Keys: "pending" and "overdue". ex: map[string]int{"pending": 2, "overdue": 1}
 type BoletoCustomer struct {
-	Id      string            `json:",omitempty"`
-	Name    string            `json:",omitempty"`
-	TaxId   string            `json:",omitempty"`
-	Email   string            `json:",omitempty"`
-	Phone   string            `json:",omitempty"`
-	Tags    []string          `json:",omitempty"`
-	Address map[string]string `json:",omitempty"`
+	Id          string            `json:",omitempty"`
+	Name        string            `json:",omitempty"`
+	TaxId       string            `json:",omitempty"`
+	Email       string            `json:",omitempty"`
+	Phone       string            `json:",omitempty"`
+	Tags        []string          `json:",omitempty"`
+	Address     map[string]string `json:",omitempty"`
+	ChargeCount map[string]int    `json:",omitempty"`
 }
 
 type customerPage struct {
