@@ -145,7 +145,7 @@ computer where it will be used in the new Project creation.
 
 ## 3. Register your user credentials
 
-You can interact directly with our API using two types of users: Projects and Organizations.
+You can interact directly with our API using three types of users: Projects, Organizations and ApiClients.
 
 - **Projects** are workspace-specific users, that is, they are bound to the workspaces they are created in.
   One workspace can have multiple Projects.
@@ -153,6 +153,8 @@ You can interact directly with our API using two types of users: Projects and Or
   They can control all your Workspaces and even create new ones. The Organization is bound to your company's tax ID
   only.
   Since this user is unique in your entire organization, only one credential can be linked to it.
+- **ApiClients** are users identified by an API Client ID.
+  They can be used with or without a specific Workspace ID.
 
 3.1. To create a Project in Sandbox:
 
@@ -236,6 +238,45 @@ func main() {
 
 ```
 
+3.3. To use ApiClient credentials in Sandbox:
+
+3.3.1. Use the API Client ID and the private key linked to it to create the struct below:
+
+```golang
+package main
+
+import (
+  "fmt"
+  Balance "github.com/starkbank/sdk-go/starkbank/balance"
+  "github.com/starkinfra/core-go/starkcore/user/apiclient"
+)
+
+// privateKeyContent is the private key content loaded in the previous sections.
+
+var apiClient = apiclient.ApiClient{
+  Id:          "5656565656565656",
+  PrivateKey:  privateKeyContent,
+  Environment: "sandbox",
+}
+
+// To dynamically use your API Client credentials in a specific workspaceId,
+// you can use the apiClient.Replace() function:
+
+func main() {
+
+  balance, err := Balance.Get(apiClient.Replace("4848484848484848"))
+  if err.Errors != nil {
+    fmt.Println(err.Errors)
+    return
+  }
+  fmt.Println(balance)
+}
+
+```
+
+Requests are signed with the `Access-Id` `api-client/<id>` or, when `WorkspaceId` is set,
+`api-client/<id>/workspace/<workspaceId>`.
+
 NOTE 1: Never hard-code your private key. Get it from an environment variable or an encrypted database.
 
 NOTE 2: We support `'sandbox'` and `'production'` as environments.
@@ -244,9 +285,9 @@ NOTE 3: The credentials you registered in `sandbox` do not exist in `production`
 
 ## 4. Setting up the user
 
-There are three kinds of users that can access our API: **Organization**, **Project** and **Member**.
+There are four kinds of users that can access our API: **Organization**, **Project**, **ApiClient** and **Member**.
 
-- `Project` and `Organization` are designed for integrations and are the ones meant for our SDKs.
+- `Project`, `Organization` and `ApiClient` are designed for integrations and are the ones meant for our SDKs.
 - `Member` is the one you use when you log into our webpage with your e-mail.
 
 There are two ways to inform the user to the SDK:
