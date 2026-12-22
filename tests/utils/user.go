@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"github.com/starkinfra/core-go/starkcore/user/apiclient"
 	"github.com/starkinfra/core-go/starkcore/user/organization"
 	"github.com/starkinfra/core-go/starkcore/user/project"
 	"github.com/starkinfra/core-go/starkcore/utils/checks"
@@ -19,5 +20,12 @@ var ExampleProject = project.Project{
 var ExampleOrganization = organization.Organization{
 	Id:          os.Getenv("ORGANIZATION_ID"),                        // Id: "8888888888888888"
 	PrivateKey:  PrivateKey,
+	Environment: Environment,
+}
+
+// The key is not checked here because CheckPrivateKey panics on an empty key, which would break the tests that do not use ApiClient.
+var ExampleApiClient = apiclient.ApiClient{
+	Id:          os.Getenv("SANDBOX_API_CLIENT_ID"),
+	PrivateKey:  os.Getenv("SANDBOX_API_CLIENT_PRIVATE_KEY"),
 	Environment: Environment,
 }
