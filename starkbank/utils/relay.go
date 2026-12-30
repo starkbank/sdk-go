@@ -124,3 +124,10 @@ func DeleteRaw(path string, user user.User, prefix string, throwError bool) (req
 	}
 	return rest.DeleteRaw(starkbank.SdkVersion, starkbank.Host, starkbank.ApiVersion, starkbank.Language, starkbank.Timeout, path, user, prefix, throwError)
 }
+
+func PatchMulti(resource map[string]string, entities interface{}, query map[string]interface{}, user user.User) ([]byte, Errors.StarkErrors) {
+	if user == nil {
+		return rest.PatchMulti(starkbank.SdkVersion, starkbank.Host, starkbank.ApiVersion, starkbank.Language, starkbank.Timeout, starkbank.User, resource, entities, query)
+	}
+	return rest.PatchMulti(starkbank.SdkVersion, starkbank.Host, starkbank.ApiVersion, starkbank.Language, starkbank.Timeout, user, resource, entities, query)
+}

@@ -15,6 +15,8 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 ## [Unreleased]
 ### Added
 - CostCenter resource with Create, Get, Query, Page, Update and Delete functions, and CostCenter.User, CostCenter.Rule, CostCenter.Eligible and CostCenter.Policy structs
+- FixedInvestment resource with create, get, query, page, patch and position functions, FixedInvestment Log sub-resource and Position
+
 
 ## [1.9.0] - 2026-12-18
 ### Changed
